@@ -133,6 +133,23 @@ def test_verify_and_log_oauth_session_logs_auth_time_human(
     assert f"Login session active since {bundle.auth_time_human}" in caplog.text
 
 
+def test_verify_and_log_oauth_session_logs_refresh_expiration(
+    mock_oauth_client, caplog, mocker
+):
+    mocker.patch(
+        "evernote_backup.token_util.fetch_oauth_current_user",
+        return_value=mock_oauth_client.users_me,
+    )
+    bundle = mock_oauth_client.token_bundle
+    expected = datetime.fromtimestamp(mock_oauth_client.refresh_expires_at, tz=UTC)
+
+    with caplog.at_level("INFO"):
+        verify_and_log_oauth_session(bundle)
+
+    assert f"Current login expires at {expected:%Y-%m-%d %H:%M:%S}" in caplog.text
+    assert "left)." in caplog.text
+
+
 def test_verify_and_log_oauth_session_missing_user_fields(
     mock_oauth_client, caplog, mocker
 ):

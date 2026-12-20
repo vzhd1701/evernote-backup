@@ -43,7 +43,13 @@ def get_sync_client(
         raise ProgramTerminatedError(e)
 
     logger.info(f"Successfully authenticated as {client.user}!")
-    logger.info(f"Current login expires at {client.token.expiration_human}.")  # type: ignore
+
+    # With OAuth2 the monolith token is short-lived and refreshed automatically,
+    # login expiration is reported from the refresh token instead.
+    if jwt_token is None:
+        logger.info(f"Current login expires at {client.token.expiration_human}.")  # type: ignore
+    else:
+        logger.debug(f"Monolith token expires at {client.token.expiration_human}.")  # type: ignore
 
     return client
 

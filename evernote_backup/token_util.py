@@ -173,6 +173,10 @@ class OAuth2TokenBundle:
         return datetime.fromtimestamp(exp, tz=UTC)
 
     @property
+    def refresh_expiration_human(self) -> str:
+        return _format_datetime_with_difference(self.refresh_expiration)
+
+    @property
     def auth_time(self) -> datetime:
         """When the login session was initiated (authTime claim on refresh token)."""
         auth_time = int(decode_jwt(self.refresh_token)["authTime"])
@@ -304,6 +308,7 @@ def verify_and_log_oauth_session(bundle: OAuth2TokenBundle) -> dict[str, Any]:
         f"Verified OAuth2 JWT for user ID {user_id}, username {username}, email {email}"
     )
     logger.info(f"Login session active since {bundle.auth_time_human}")
+    logger.info(f"Current login expires at {bundle.refresh_expiration_human}.")
 
     return user
 

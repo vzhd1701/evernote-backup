@@ -62,6 +62,44 @@ def test_get_sync_client_unexpected_error(mock_evernote_client):
         )
 
 
+def test_get_sync_client_logs_monolith_expiration_for_legacy_token(
+    mock_evernote_client, fake_token, caplog
+):
+    with caplog.at_level("INFO"):
+        cli_app_auth.get_sync_client(
+            auth_token=fake_token,
+            backend="evernote",
+            network_error_retry_count=50,
+            max_chunk_results=200,
+            use_system_ssl_ca=False,
+        )
+
+    assert "Current login expires at" in caplog.text
+
+
+def test_get_sync_client_logs_monolith_expiration_as_debug_for_oauth(
+    mock_evernote_client, fake_token, caplog
+):
+    # CLI tests may leave the package logger configured at INFO level
+    with caplog.at_level("DEBUG", logger="evernote_backup"):
+        cli_app_auth.get_sync_client(
+            auth_token=fake_token,
+            jwt_token="fake-jwt",
+            backend="evernote",
+            network_error_retry_count=50,
+            max_chunk_results=200,
+            use_system_ssl_ca=False,
+        )
+
+    assert "Current login expires at" not in caplog.text
+
+    monolith_records = [
+        r for r in caplog.records if "Monolith token expires at" in r.getMessage()
+    ]
+    assert len(monolith_records) == 1
+    assert monolith_records[0].levelname == "DEBUG"
+
+
 def test_unscrambler():
     test_data = base64.b64encode(b":8:<2&00000")
     expected = ("12345", "54321")

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Changed
+
+- Report the OAuth2 refresh token expiration as the login expiration instead of the short-lived monolith token, which is refreshed automatically
+
 ## [1.15.0] - 2026-11-16
 
 ### Changed
